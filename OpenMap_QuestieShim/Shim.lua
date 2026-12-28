@@ -68,17 +68,17 @@ local function Same(a, b)
 	return true
 end
 
-local function CopyLayer(pin, source, field, sublevel)
+local function CopyLayer(pin, source, field, drawLayer, sublevel)
 	local layer = pin[field]
 	if source and source:IsShown() and source:GetTexture() then
 		if not layer then
-			layer = pin:CreateTexture(nil, "OVERLAY", nil, sublevel)
-			layer:SetAllPoints()
+			layer = pin:CreateTexture(nil, drawLayer, nil, sublevel)
+			layer:SetPoint("CENTER")
 			pin[field] = layer
 		end
 		local coords = { source:GetTexCoord() }
 		local color = { source:GetVertexColor() }
-		local state = { source:GetTexture(), source:GetAlpha(), unpack(coords) }
+		local state = { source:GetTexture(), source:GetAlpha(), source:GetWidth(), source:GetHeight(), unpack(coords) }
 		for _, value in ipairs(color) do state[#state + 1] = value end
 		if Same(layer.shimState, state) and layer:IsShown() then return end
 		layer.shimState = state
@@ -86,6 +86,7 @@ local function CopyLayer(pin, source, field, sublevel)
 		layer:SetTexCoord(unpack(coords))
 		layer:SetVertexColor(unpack(color))
 		layer:SetAlpha(source:GetAlpha())
+		layer:SetSize(source:GetWidth(), source:GetHeight())
 		layer:Show()
 	elseif layer then
 		layer:Hide()
@@ -129,8 +130,8 @@ local function Sync()
 					end
 				end
 				pin.shimState = state
-				CopyLayer(pin, icon.glowTexture, "shimGlow", -1)
-				CopyLayer(pin, icon.overlayTexture, "shimOverlay", 1)
+				CopyLayer(pin, icon.glowTexture, "shimGlow", "ARTWORK", -1)
+				CopyLayer(pin, icon.overlayTexture, "shimOverlay", "OVERLAY", 1)
 				seen[icon] = true
 			end
 		end

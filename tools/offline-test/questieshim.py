@@ -9,14 +9,18 @@ ROOT = Path(__file__).resolve().parents[2]
 SHIM = (ROOT / "OpenMap_QuestieShim" / "Shim.lua").read_text(encoding="utf-8")
 
 STUB = r"""
-function Texture()
-    local t = { shown = true, file = 42, alpha = 1 }
+function Texture(layer, sublevel)
+    local t = { shown = true, file = 42, alpha = 1, layer = layer, sublevel = sublevel or 0, width = 16, height = 16 }
     function t:IsShown() return self.shown end
     function t:GetTexture() return self.file end
     function t:GetTexCoord() return 0, 1, 0, 1 end
     function t:GetVertexColor() return 1, 1, 1, self.alpha end
     function t:GetAlpha() return self.alpha end
+    function t:GetWidth() return self.width end
+    function t:GetHeight() return self.height end
     function t:SetAllPoints() end
+    function t:SetPoint() end
+    function t:SetSize(w, h) self.width, self.height = w, h end
     function t:SetTexture(f) self.file = f end
     function t:SetTexCoord() end
     function t:SetVertexColor() end
@@ -32,7 +36,7 @@ function Frame()
     function f:GetWidth() return 16 end
     function f:GetAlpha() return self.alpha end
     function f:SetSize(w, h) self.width, self.height = w, h end
-    function f:CreateTexture() return Texture() end
+    function f:CreateTexture(_, layer, _, sublevel) return Texture(layer, sublevel) end
     return f
 end
 function CreateFrame() tick = Frame() return tick end
@@ -46,7 +50,7 @@ S = {}
 function S.PinSet() set = { on = true, list = {} } return set end
 function S.SetPinSetOn(s, on) s.on = on end
 function S.AddPin(s, u, v, look)
-    local p = Frame() p.Icon, p.Highlight = Texture(), Texture()
+    local p = Frame() p.Icon, p.Highlight = Texture("ARTWORK"), Texture("HIGHLIGHT")
     p.u, p.v = u, v s.list[p] = true return p
 end
 function S.MovePin(_, p, u, v) p.u, p.v = u, v end
@@ -107,6 +111,18 @@ class QuestieShimTests(unittest.TestCase):
     def test_registry_disappears(self):
         self.lua.execute("mod.own = true Step() pin = OnlyPin() QuestieLoader._modules.HBDPins = nil Step()")
         self.assertTrue(self.lua.eval("pin.removed"))
+
+    def test_glow_stays_behind_the_icon_and_tracks_its_size(self):
+        self.lua.execute("icon.glowTexture.width, icon.glowTexture.height = 18, 19 mod.own = true Step() pin = OnlyPin()")
+        self.assertTrue(self.lua.eval('pin.shimGlow.layer == pin.Icon.layer and pin.shimGlow.sublevel < pin.Icon.sublevel'))
+        self.assertEqual((self.lua.eval("pin.shimGlow.width"), self.lua.eval("pin.shimGlow.height")), (18, 19))
+        self.assertEqual(self.lua.eval("pin.shimOverlay.layer"), "OVERLAY")
+        self.lua.execute("icon.glowTexture.width = 24 Step()")
+        self.assertEqual(self.lua.eval("pin.shimGlow.width"), 24)
+        self.lua.execute("icon.glowTexture:Hide() Step()")
+        self.assertFalse(self.lua.eval("pin.shimGlow.shown"))
+        self.lua.execute("icon.glowTexture:Show() Step()")
+        self.assertTrue(self.lua.eval("pin.shimGlow.shown"))
 
     def test_without_generation_the_copy_is_visual_only(self):
         self.lua.execute("icon.poolGeneration = nil mod.own = true Step() pin = OnlyPin()"
