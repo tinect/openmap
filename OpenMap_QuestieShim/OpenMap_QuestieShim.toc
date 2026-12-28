@@ -1,0 +1,6 @@
+## Interface: 16001
+## Title: OpenMap Questie Shim
+## Notes: Experimental Questie icons on OpenMap's combat map.
+## Dependencies: OpenMap, Questie
+
+Shim.lua
