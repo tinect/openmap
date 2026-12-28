@@ -67,6 +67,9 @@ New-Item -ItemType SymbolicLink -Path "C:\Program Files (x86)\World of Warcraft\
 
 Restart the game after adding new texture files; `/reload` is enough for Lua changes.
 
+For an experimental, separately installed Questie combat-map compatibility addon, see
+[OpenMap_QuestieShim](OpenMap_QuestieShim/README.md).
+
 ## Licence
 
 The code, data tables and tools are MIT, see [LICENSE](LICENSE). Bundled libraries keep their own licences (`OpenMap/LICENSES`). The map itself is Blizzard's: the zone and continent art is loaded from the game at run time, and the few textures OpenMap ships that are cut from that art (the sea, the blank paper, coastlines, masks) remain Blizzard's and aren't covered by the MIT licence. [OpenMap/Media/Textures/Forever/NOTICE.md](OpenMap/Media/Textures/Forever/NOTICE.md) (and retail's, [Retail/NOTICE.md](OpenMap/Media/Textures/Retail/NOTICE.md)) list them and the scripts that make them.
